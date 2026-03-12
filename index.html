@@ -1,0 +1,171 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Hydra — Controle de Hidratação</title>
+  <link rel="stylesheet" href="style.css" />
+  
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link href="https://fonts.googleapis.com/css2?family=Syne:wght@700;800&family=DM+Sans:ital,wght@0,300;0,400;0,500;1,300&display=swap" rel="stylesheet" />
+</head>
+<body>
+
+  
+  <header class="app-header">
+    <div class="header-inner">
+      <div class="logo">
+        <span class="logo-drop">💧</span>
+        <span class="logo-text">Hydra</span>
+      </div>
+      <span id="header-date" class="header-date"></span>
+    </div>
+  </header>
+
+  
+  <main class="container">
+
+    
+    <section class="card card-hero" aria-label="Progresso diário">
+      <div class="hero-left">
+        <p class="label">Total hoje</p>
+        <h2 id="total-display" class="hero-amount">0 mL</h2>
+
+        <div class="stat-row">
+          <div class="stat-item">
+            <span class="stat-label">Falta</span>
+            <span id="remaining-display" class="stat-value">— mL</span>
+          </div>
+          <div class="stat-item">
+            <span class="stat-label">Garrafas</span>
+            <span id="bottles-display" class="stat-value">—</span>
+          </div>
+          <div class="stat-item">
+            <span class="stat-label">Meta</span>
+            <span id="goal-display" class="stat-value">—</span>
+          </div>
+        </div>
+      </div>
+
+      
+      <div class="hero-right">
+        <div class="ring-wrapper"
+             role="progressbar"
+             aria-valuemin="0"
+             aria-valuemax="100"
+             aria-valuenow="0"
+             id="ring-wrapper">
+          <svg class="ring-svg" viewBox="0 0 120 120">
+            <circle class="ring-bg"   cx="60" cy="60" r="52" />
+            <circle class="ring-fill" id="ring-fill" cx="60" cy="60" r="52" />
+          </svg>
+          <span id="ring-pct" class="ring-pct">0%</span>
+        </div>
+      </div>
+    </section>
+
+    
+    <div class="progress-bar-wrap" aria-hidden="true">
+      <div class="progress-bar-track">
+        <div id="progress-bar-fill" class="progress-bar-fill"></div>
+      </div>
+      <span id="progress-label" class="progress-label">0%</span>
+    </div>
+
+    
+    <div class="config-grid">
+
+      <section class="card card-config" aria-label="Meta diária">
+        <h3 class="card-title">🎯 Meta diária</h3>
+        <div class="input-group">
+          <input type="number" id="goal-input" class="input-field"
+            placeholder="Ex: 2000" min="1" aria-label="Meta diária em mL" />
+          <select id="goal-unit" class="select-field" aria-label="Unidade da meta">
+            <option value="ml">mL</option>
+            <option value="l">L</option>
+          </select>
+        </div>
+        <button class="btn btn-secondary" id="btn-save-goal">Salvar meta</button>
+      </section>
+
+      <section class="card card-config" aria-label="Tamanho da garrafa">
+        <h3 class="card-title">🍶 Minha garrafa</h3>
+        <div class="input-group">
+          <input type="number" id="bottle-input" class="input-field"
+            placeholder="Ex: 500" min="1" aria-label="Tamanho da garrafa" />
+          <select id="bottle-unit" class="select-field" aria-label="Unidade da garrafa">
+            <option value="ml">mL</option>
+            <option value="l">L</option>
+          </select>
+        </div>
+        <button class="btn btn-secondary" id="btn-save-bottle">Salvar garrafa</button>
+      </section>
+
+    </div>
+
+    
+    <section class="card card-register" aria-label="Registrar consumo">
+      <h3 class="card-title">+ Registrar consumo</h3>
+      <div class="register-row">
+        <input type="number" id="amount-input" class="input-field input-large"
+          placeholder="Quantidade" min="1" aria-label="Quantidade" />
+        <select id="amount-unit" class="select-field" aria-label="Unidade">
+          <option value="ml">mL</option>
+          <option value="l">L</option>
+        </select>
+        <input type="text" id="note-input" class="input-field input-note"
+          placeholder="Nota opcional" maxlength="60" aria-label="Nota" />
+        <button class="btn btn-primary" id="btn-add">Adicionar</button>
+      </div>
+
+      
+      <div class="quick-buttons" aria-label="Atalhos de quantidade">
+        <button class="quick-btn" data-ml="150">☕ 150 mL</button>
+        <button class="quick-btn" data-ml="200">🥛 200 mL</button>
+        <button class="quick-btn" data-ml="300">🫙 300 mL</button>
+        <button class="quick-btn" data-ml="500">💧 500 mL</button>
+        <button class="quick-btn" data-ml="750">🪣 750 mL</button>
+        <button class="quick-btn" data-ml="1000">🧴 1 L</button>
+      </div>
+    </section>
+
+    
+    <section class="card card-log" aria-label="Histórico do dia">
+      <div class="log-header">
+        <h3 class="card-title">📋 Registros de hoje</h3>
+        <button class="btn btn-danger-ghost" id="btn-clear-all">Limpar tudo</button>
+      </div>
+      <ul id="log-list" class="log-list" aria-live="polite"></ul>
+      <p id="log-empty" class="log-empty" aria-live="polite">Nenhum registro ainda. Beba água! 💧</p>
+    </section>
+
+  </main>
+
+  
+  <div id="edit-modal" class="modal-overlay" role="dialog" aria-modal="true"
+       aria-labelledby="modal-title" hidden>
+    <div class="modal-box">
+      <h3 id="modal-title" class="modal-title">Editar registro</h3>
+      <div class="input-group">
+        <input type="number" id="edit-amount-input" class="input-field"
+          placeholder="Quantidade" min="1" aria-label="Nova quantidade" />
+        <select id="edit-amount-unit" class="select-field" aria-label="Unidade">
+          <option value="ml">mL</option>
+          <option value="l">L</option>
+        </select>
+      </div>
+      <input type="text" id="edit-note-input" class="input-field input-full"
+        placeholder="Nota (opcional)" maxlength="60" style="margin-top:10px;" />
+      <div class="modal-actions">
+        <button class="btn btn-secondary" id="btn-cancel-edit">Cancelar</button>
+        <button class="btn btn-primary"   id="btn-confirm-edit">Salvar</button>
+      </div>
+    </div>
+  </div>
+
+  
+  <div id="toast" class="toast" role="status" aria-live="polite"></div>
+
+  <script src="script.js"></script>
+</body>
+</html>
